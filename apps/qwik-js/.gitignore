@@ -1,0 +1,5 @@
+dist
+server
+tmp
+node_modules
+.env.local

@@ -102,24 +102,24 @@ const stacks: StackLink[] = [
     title: "Qwik (JS)",
     description: "Qwik + JavaScript + Vite. Auth0 Universal Login.",
     url: "http://localhost:5188/",
-    badge: "TODO"
+    badge: "Reference"
   },
   {
     title: "Qwik (TS)",
     description: "Qwik + TypeScript + Vite. Auth0 Universal Login.",
     url: "http://localhost:5189/",
-    badge: "TODO"
+    badge: "Reference"
   },
   {
     title: "jQuery (JS)",
     description: "jQuery + JavaScript + Vite. Auth0 Universal Login.",
     url: "http://localhost:5190/",
-    badge: "TODO"
+    badge: "Reference"
   },
   { title: "jQuery (TS)",
     description: "jQuery + TypeScript + Vite. Auth0 Universal Login.",
     url: "http://localhost:5191/",
-    badge: "TODO"
+    badge: "Reference"
   }
 ];
 
