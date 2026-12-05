@@ -1,4 +1,6 @@
-import { Component, inject } from "@angular/core";
+import { Component, DestroyRef, inject } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { filter, take } from "rxjs/operators";
 import { CommonModule } from "@angular/common";
 import { AuthService } from "@auth0/auth0-angular";
 
@@ -131,9 +133,20 @@ export class LoginComponent {
 
   notice: string | null = null;
 
+  private destroyRef = inject(DestroyRef);
+
   ngOnInit() {
     this.notice = sessionStorage.getItem("stackauth_notice");
     if (this.notice) sessionStorage.removeItem("stackauth_notice");
+
+    // The Auth0 SDK handles the callback itself and returns here on errors (such as a cancelled
+    // login) before the callback page can react, so show its error here.
+    this.auth.error$
+      .pipe(filter(Boolean), take(1), takeUntilDestroyed(this.destroyRef))
+      .subscribe((e) => {
+        const { error, error_description } = e as Error & { error?: string; error_description?: string };
+        this.notice = error === "access_denied" ? "Login cancelled." : `${error ?? e.message}${error_description ? ": " + error_description : ""}`;
+      });
   }
 
   login() {

@@ -1,16 +1,26 @@
 ---
+// apps/astro-ts/src/pages/callback.astro
 import "../styles.css";
 ---
 
-<html>
-  <body class="stackapp">
-    <main class="shell">
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Callback · Astro (TS)</title>
+  </head>
+
+  <body>
+    <main class="app">
       <section class="card">
-        <h2>Callback</h2>
-        <p class="muted">Completing login...</p>
+        <div class="title">Signing you in…</div>
+        <div class="sub">Handling Auth0 callback</div>
+        <div class="small">If you see this, reload once. (Main intercepts normally.)</div>
       </section>
     </main>
 
-    <script type="module" src="/src/client/callback.ts"></script>
+    <script>
+      import "../client/callback";
+    </script>
   </body>
 </html>

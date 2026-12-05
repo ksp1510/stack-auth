@@ -1,9 +1,7 @@
-import {
-  createAuth0Client,
-  type Auth0Client,
-  type Auth0ClientOptions,
-  type RedirectLoginOptions
-} from "@auth0/auth0-spa-js";
+import { createAuth0Client, type Auth0Client, type RedirectLoginOptions } from "@auth0/auth0-spa-js";
+
+/** Options for login/signup; the redirect and audience always come from the config. */
+export type LoginOptions = Omit<RedirectLoginOptions, "authorizationParams">;
 
 export type AuthConfig = {
   domain: string;
@@ -28,15 +26,21 @@ export class AuthService {
   }
 
   async init(): Promise<void> {
-    const opts: Auth0ClientOptions = {
+    // An object literal (not an Auth0ClientOptions variable) lets TypeScript pick the
+    // default "offline" refresh-token overload of createAuth0Client.
+    this.client = await createAuth0Client({
       domain: this.config.domain,
       clientId: this.config.clientId,
-      authorizationParams: {
-        redirect_uri: this.config.redirectUri,
-        ...(this.config.audience ? { audience: this.config.audience } : {})
-      }
+      authorizationParams: this.authorizationParams()
+    });
+  }
+
+  private authorizationParams(extra: RedirectLoginOptions["authorizationParams"] = {}) {
+    return {
+      ...extra,
+      redirect_uri: this.config.redirectUri,
+      ...(this.config.audience ? { audience: this.config.audience } : {})
     };
-    this.client = await createAuth0Client(opts);
   }
 
   private mustClient(): Auth0Client {
@@ -46,30 +50,18 @@ export class AuthService {
     return this.client;
   }
 
-  login(options?: Omit<RedirectLoginOptions, "authorizationParams">): Promise<void> {
-  const client = this.mustClient();
-  return client.loginWithRedirect({
-    ...options,
-    authorizationParams: {
-      ...(options as any)?.authorizationParams,
-      redirect_uri: this.config.redirectUri,
-      ...(this.config.audience ? { audience: this.config.audience } : {})
-    }
-  } as any);
-}
+  /** Auth0 Universal Login (email/password and social providers such as Google). */
+  login(options: LoginOptions = {}): Promise<void> {
+    return this.mustClient().loginWithRedirect({ ...options, authorizationParams: this.authorizationParams() });
+  }
 
-  signup(options?: Omit<RedirectLoginOptions, "authorizationParams">): Promise<void> {
-  const client = this.mustClient();
-  return client.loginWithRedirect({
-    ...options,
-    authorizationParams: {
-      ...(options as any)?.authorizationParams,
-      redirect_uri: this.config.redirectUri,
-      screen_hint: "signup",
-      ...(this.config.audience ? { audience: this.config.audience } : {})
-    }
-  } as any);
-}
+  /** Universal Login opened on its sign-up screen. */
+  signup(options: LoginOptions = {}): Promise<void> {
+    return this.mustClient().loginWithRedirect({
+      ...options,
+      authorizationParams: this.authorizationParams({ screen_hint: "signup" })
+    });
+  }
 
   async handleRedirectCallback(): Promise<void> {
     const client = this.mustClient();
@@ -89,7 +81,9 @@ export class AuthService {
     return this.mustClient().getUser() as Promise<UserProfile | undefined>;
   }
 
-  getAccessToken(): Promise<string> {
-    return this.mustClient().getTokenSilently();
+  async getAccessToken(): Promise<string> {
+    const token = await this.mustClient().getTokenSilently();
+    if (!token) throw new Error("No access token was returned. Check the Auth0 audience and session.");
+    return token;
   }
 }

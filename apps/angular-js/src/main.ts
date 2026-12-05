@@ -14,7 +14,7 @@ const appConfig = mergeApplicationConfig(
     providers: [
       provideRouter(routes),
       provideHttpClient(),
-      ...provideAuth0({
+      provideAuth0({
         domain: environment.auth0.domain,
         clientId: environment.auth0.clientId,
         authorizationParams: {
