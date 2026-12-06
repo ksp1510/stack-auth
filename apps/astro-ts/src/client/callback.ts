@@ -16,5 +16,8 @@ const desc = params.get("error_description");
 
   await initAuthOnce();
   await auth.handleRedirectCallback();
+  window.location.replace("/home");
+})().catch((e: unknown) => {
+  sessionStorage.setItem("stackauth_notice", e instanceof Error ? e.message : String(e));
   window.location.replace("/");
-})();
+});
