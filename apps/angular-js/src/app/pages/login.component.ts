@@ -36,7 +36,7 @@ import { AuthService } from "@auth0/auth0-angular";
 
       <div class="status" *ngIf="(isAuth$ | async) === true">
         <span>Already logged in.</span>
-        <a class="link" href="/home">Go to Home</a>
+        <a class="link" href="home">Go to Home</a>
       </div>
     </section>
   `,

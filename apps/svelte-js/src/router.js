@@ -1,18 +1,19 @@
 // apps/svelte-js/src/router.js
 import { writable } from "svelte/store";
+import { toUrl, routePath } from "./base";
 
-export const route = writable(window.location.pathname);
+export const route = writable(routePath());
 
 function sync() {
-  route.set(window.location.pathname);
+  route.set(routePath());
 }
 
 window.addEventListener("popstate", sync);
 
 export function navigate(to, opts = {}) {
   const { replace = false } = opts;
-  if (replace) window.history.replaceState({}, "", to);
-  else window.history.pushState({}, "", to);
+  if (replace) window.history.replaceState({}, "", toUrl(to));
+  else window.history.pushState({}, "", toUrl(to));
   sync();
 }
 

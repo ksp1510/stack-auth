@@ -14,7 +14,7 @@ import { filter } from "rxjs/operators";
 
       <div class="row" *ngIf="errorMsg">
         <div class="err">Error: {{ errorMsg }}</div>
-        <a class="a" href="/">Back to Login</a>
+        <a class="a" href="./">Back to Login</a>
       </div>
     </section>
   `,

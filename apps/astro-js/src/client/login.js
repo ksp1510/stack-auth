@@ -1,3 +1,4 @@
+import { toUrl } from "../base";
 import { auth, initAuthOnce } from "../auth.js";
 
 const target = { appState: { target: "/home" } };
@@ -39,7 +40,7 @@ function setBusy(busy) {
 
   // If already authed, go straight to home
   const authed = await auth.isAuthenticated();
-  if (authed) window.location.replace("/home");
+  if (authed) window.location.replace(toUrl("/home"));
 })().catch((e) => showNotice(e?.message ? String(e.message) : String(e)));
 
 loginBtn?.addEventListener("click", async () => {

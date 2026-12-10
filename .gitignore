@@ -3,3 +3,5 @@ pnpm-lock.yaml
 **/dist
 **/.vite
 **/.env
+.vercel
+.vercel-out

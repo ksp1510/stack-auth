@@ -1,5 +1,6 @@
 // apps/astro-js/src/auth.js
 import { AuthService } from "@stack-auth/auth-spa";
+import { absUrl } from "./base";
 
 const env = import.meta.env;
 
@@ -7,10 +8,10 @@ const env = import.meta.env;
 // - redirect goes to /callback
 // - post-logout returns to /
 export const redirectUri =
-  env.VITE_AUTH0_REDIRECT_URI ?? `${window.location.origin}/callback`;
+  env.VITE_AUTH0_REDIRECT_URI || absUrl("/callback");
 
 export const logoutUri =
-  env.VITE_AUTH0_LOGOUT_URI ?? `${window.location.origin}/`;
+  env.VITE_AUTH0_LOGOUT_URI || absUrl("/");
 
 // Optional audience (used for API access); omit if blank
 const audience = env.VITE_AUTH0_AUDIENCE ? env.VITE_AUTH0_AUDIENCE : undefined;

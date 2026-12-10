@@ -1,9 +1,10 @@
 import { writable } from 'svelte/store';
+import { toUrl, routePath } from "./base";
 
 export type Route = '/' | '/callback' | '/home';
 
 function getPath(): Route {
-  const p = window.location.pathname;
+  const p = routePath();
   if (p === '/callback' || p === '/home' || p === '/') return p as Route;
   return '/';
 }
@@ -11,7 +12,7 @@ function getPath(): Route {
 export const currentPath = writable<Route>(getPath());
 
 export function navigate(path: Route): void {
-  window.history.pushState({}, '', path);
+  window.history.pushState({}, '', toUrl(path));
   currentPath.set(path);
 }
 

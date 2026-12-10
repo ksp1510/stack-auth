@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm build:vercel",
+  "outputDirectory": ".vercel-out",
+  "rewrites": [
+    {
+      "source": "/core-js/:path*",
+      "destination": "/core-js/index.html"
+    },
+    {
+      "source": "/core-sass-js/:path*",
+      "destination": "/core-sass-js/index.html"
+    },
+    {
+      "source": "/core-ts/:path*",
+      "destination": "/core-ts/index.html"
+    },
+    {
+      "source": "/react-js/:path*",
+      "destination": "/react-js/index.html"
+    },
+    {
+      "source": "/react-ts/:path*",
+      "destination": "/react-ts/index.html"
+    },
+    {
+      "source": "/solid-js/:path*",
+      "destination": "/solid-js/index.html"
+    },
+    {
+      "source": "/solid-ts/:path*",
+      "destination": "/solid-ts/index.html"
+    },
+    {
+      "source": "/svelte-js/:path*",
+      "destination": "/svelte-js/index.html"
+    },
+    {
+      "source": "/svelte-ts/:path*",
+      "destination": "/svelte-ts/index.html"
+    },
+    {
+      "source": "/vue-js/:path*",
+      "destination": "/vue-js/index.html"
+    },
+    {
+      "source": "/vue-ts/:path*",
+      "destination": "/vue-ts/index.html"
+    },
+    {
+      "source": "/angular-js/:path*",
+      "destination": "/angular-js/index.html"
+    },
+    {
+      "source": "/angular-ts/:path*",
+      "destination": "/angular-ts/index.html"
+    }
+  ]
+}

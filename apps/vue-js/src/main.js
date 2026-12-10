@@ -3,6 +3,7 @@ import { createApp } from "vue";
 import { router } from "./router";
 import App from "./App.vue";
 import { auth } from "./auth";
+import { toUrl } from "./base";
 
 function env(key) {
   return import.meta.env[key] ?? "";
@@ -16,9 +17,7 @@ function mask(value) {
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ];
 
 function renderConfigError(missing) {
@@ -78,7 +77,7 @@ function renderConfigError(missing) {
       "stackauth_notice",
       err === "access_denied" ? "Login cancelled." : `${err}${desc ? ": " + desc : ""}`
     );
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", toUrl("/"));
   }
 
   createApp(App).use(router).mount("#app");

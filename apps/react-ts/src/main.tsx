@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { auth } from "./auth";
 import App from "./App";
 import "./index.css";
+import { BASE, toUrl } from "./base";
 
 function env(key: string) {
   return (import.meta.env[key] as string | undefined) ?? "";
@@ -17,9 +18,7 @@ function mask(value: string) {
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ] as const;
 
 function ConfigError() {
@@ -140,12 +139,12 @@ const rootEl = document.getElementById("root")!;
     if (err) {
       if (err === "access_denied") {
         sessionStorage.setItem("stackauth_notice", "Login cancelled.");
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", toUrl("/"));
       } else {
         // keep URL so ErrorBoundary / Callback can show details if needed
         // or strip it and store message:
         sessionStorage.setItem("stackauth_notice", `${err}: ${desc}`);
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", toUrl("/"));
       }
     }
 
@@ -153,7 +152,7 @@ const rootEl = document.getElementById("root")!;
       try {
         await auth.handleRedirectCallback();
         // Send user to /home and remove query params
-        window.history.replaceState({}, "", "/home");
+        window.history.replaceState({}, "", toUrl("/home"));
       } catch (e) {
         // Let the app render; ErrorBoundary will show it
         // eslint-disable-next-line no-console
@@ -193,7 +192,7 @@ const rootEl = document.getElementById("root")!;
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <BrowserRouter>
+        <BrowserRouter basename={BASE || "/"}>
           <App />
         </BrowserRouter>
       </ErrorBoundary>

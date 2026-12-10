@@ -4,7 +4,7 @@ import Callback from "./pages/Callback.vue";
 import Home from "./pages/Home.vue";
 
 export const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: "/", component: Login },
     { path: "/callback", component: Callback },

@@ -1,3 +1,4 @@
+import { toUrl } from "../base";
 import { auth, logoutUri, initAuthOnce } from "../auth";
 
 const loadingEl = document.getElementById("loading");
@@ -16,7 +17,7 @@ function setLoading(loading: boolean): void {
   await initAuthOnce();
 
   if (!(await auth.isAuthenticated())) {
-    window.location.replace("/");
+    window.location.replace(toUrl("/"));
     return;
   }
 
@@ -24,7 +25,7 @@ function setLoading(loading: boolean): void {
   if (userLabelEl) userLabelEl.textContent = user?.name || user?.email || "—";
   if (profileJsonEl) profileJsonEl.textContent = JSON.stringify(user ?? {}, null, 2);
   setLoading(false);
-})().catch(() => window.location.replace("/"));
+})().catch(() => window.location.replace(toUrl("/")));
 
 logoutBtn?.addEventListener("click", async () => {
   await initAuthOnce();

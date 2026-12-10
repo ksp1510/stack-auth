@@ -2,6 +2,7 @@ import { Component, inject } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { AuthService } from "@auth0/auth0-angular";
 import { map } from "rxjs/operators";
+import { environment } from "../../environments/environment";
 
 @Component({
   standalone: true,
@@ -82,13 +83,7 @@ import { map } from "rxjs/operators";
     .k{ font-size: 12px; opacity: .75; }
     .v{ margin-top: 6px; font-size: 14px; font-weight: 800; }
 
-    .json{
-      margin-top: 12px;
-      border: 1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.05);
-      border-radius: 14px;
-      padding: 12px;
-    }
+    
     pre{
       margin: 8px 0 0;
       font-size: 12px;
@@ -106,6 +101,6 @@ export class HomeComponent {
   name$ = this.auth.user$.pipe(map(u => (u?.name || u?.email || "") as string));
 
   logout() {
-    this.auth.logout({ logoutParams: { returnTo: window.location.origin } });
+    this.auth.logout({ logoutParams: { returnTo: environment.auth0.logoutUri } });
   }
 }

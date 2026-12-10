@@ -10,7 +10,8 @@
     "dev": "pnpm -r --parallel --filter './apps/*' dev",
     "build": "pnpm -r --filter './apps/*' build",
     "lint": "pnpm -r lint",
-    "format": "pnpm -r format"
+    "format": "pnpm -r format",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "devDependencies": {
     "@angular/cli": "^21.1.0"

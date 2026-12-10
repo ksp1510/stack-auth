@@ -3,6 +3,7 @@ import { render } from "solid-js/web";
 import App from "./App";
 import { auth } from "./auth";
 import { navigate } from "./router";
+import { toUrl, routePath } from "./base";
 
 function env(key) {
   return import.meta.env[key] ?? "";
@@ -16,9 +17,7 @@ function mask(value) {
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ];
 
 function renderConfigError(missing) {
@@ -100,27 +99,27 @@ function renderInitError(msg) {
       "stackauth_notice",
       err === "access_denied" ? "Login cancelled." : `${err}${desc ? ": " + desc : ""}`
     );
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", toUrl("/"));
     navigate("/"); // <-- important: update Solid router signal
   }
 
   if (hasAuthParams) {
     try {
       await auth.handleRedirectCallback();
-      window.history.replaceState({}, "", "/home");
+      window.history.replaceState({}, "", toUrl("/home"));
       navigate("/home");
     } catch (e) {
       sessionStorage.setItem(
         "stackauth_notice",
         e instanceof Error ? `${e.name}: ${e.message}` : String(e)
       );
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", toUrl("/"));
       navigate("/");
     }
   }
 
-  if (window.location.pathname === "/callback" && !err && !hasAuthParams) {
-    window.history.replaceState({}, "", "/");
+  if (routePath() === "/callback" && !err && !hasAuthParams) {
+    window.history.replaceState({}, "", toUrl("/"));
     navigate("/");
   }
 

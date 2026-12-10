@@ -2,6 +2,7 @@ import './style.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 import { auth } from './auth';
+import { toUrl, routePath } from "./base";
 
 function env(key: string): string {
   return (import.meta.env[key] as string | undefined) ?? '';
@@ -16,8 +17,6 @@ function mask(value: string): string {
 const required = [
   'VITE_AUTH0_DOMAIN',
   'VITE_AUTH0_CLIENT_ID',
-  'VITE_AUTH0_REDIRECT_URI',
-  'VITE_AUTH0_LOGOUT_URI',
 ] as const;
 
 function renderConfigError(missing: readonly string[]): void {
@@ -101,24 +100,24 @@ function renderInitError(msg: string): void {
       'stackauth_notice',
       err === 'access_denied' ? 'Login cancelled.' : `${err}${desc ? ': ' + desc : ''}`
     );
-    window.history.replaceState({}, '', '/');
+    window.history.replaceState({}, '', toUrl('/'));
   }
 
   if (hasAuthParams) {
     try {
       await auth.handleRedirectCallback();
-      window.history.replaceState({}, '', '/home');
+      window.history.replaceState({}, '', toUrl('/home'));
     } catch (e) {
       sessionStorage.setItem(
         'stackauth_notice',
         e instanceof Error ? `${e.name}: ${e.message}` : String(e)
       );
-      window.history.replaceState({}, '', '/');
+      window.history.replaceState({}, '', toUrl('/'));
     }
   }
 
-  if (window.location.pathname === '/callback' && !err && !hasAuthParams) {
-    window.history.replaceState({}, '', '/');
+  if (routePath() === '/callback' && !err && !hasAuthParams) {
+    window.history.replaceState({}, '', toUrl('/'));
   }
 
   mount(App, { target: document.getElementById('app')! });

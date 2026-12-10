@@ -81,13 +81,7 @@ import { environment } from "../../environments/environment";
     }
     .k{ font-size: 12px; opacity: .75; }
     .v{ margin-top: 6px; font-size: 14px; font-weight: 800; }
-    .json{
-      margin-top: 12px;
-      border: 1px solid rgba(255,255,255,.10);
-      background: rgba(255,255,255,.05);
-      border-radius: 14px;
-      padding: 12px;
-    }
+    
     pre{
       margin: 8px 0 0;
       font-size: 12px;

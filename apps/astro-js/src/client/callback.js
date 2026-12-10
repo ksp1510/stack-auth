@@ -1,3 +1,4 @@
+import { toUrl } from "../base";
 import { auth, initAuthOnce } from "../auth.js";
 
 const params = new URLSearchParams(window.location.search);
@@ -10,7 +11,7 @@ const desc = params.get("error_description");
       "stackauth_notice",
       err === "access_denied" ? "Login cancelled." : `${err}${desc ? ": " + desc : ""}`
     );
-    window.location.replace("/");
+    window.location.replace(toUrl("/"));
     return;
   }
 
@@ -18,5 +19,5 @@ const desc = params.get("error_description");
   await auth.handleRedirectCallback();
 
   // Default to home after callback (same behavior as Svelte target "/home")
-  window.location.replace("/home");
+  window.location.replace(toUrl("/home"));
 })();

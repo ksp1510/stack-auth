@@ -1,5 +1,6 @@
 import "./style.css";
 import { auth, logoutUri, initAuthOnce } from "./auth.js";
+import { toUrl, routePath } from "./base";
 
 
 const root0 = document.querySelector("#app");
@@ -30,7 +31,7 @@ function consumeNotice() {
 }
 
 function path() {
-  const p = window.location.pathname;
+  const p = routePath();
   if (p === "/" || p === "/callback" || p === "/home") return p;
   return "/";
 }
@@ -118,26 +119,26 @@ async function renderCallback() {
   if (err) {
     if (err === "access_denied") {
       setNotice("Login cancelled.");
-      history.replaceState({}, "", "/");
+      history.replaceState({}, "", toUrl("/"));
       renderLogin();
       return;
     }
 
     content.innerHTML = `
       <div class="err">Error: ${escapeHtml(`${err}${desc ? ": " + desc : ""}`)}</div>
-      <a class="a" href="/">Back to Login</a>
+      <a class="a" href="${toUrl("/")}">Back to Login</a>
     `;
     return;
   }
 
   try {
     await auth.handleRedirectCallback();
-    history.replaceState({}, "", "/home");
+    history.replaceState({}, "", toUrl("/home"));
     await renderHome();
   } catch (e) {
     content.innerHTML = `
       <div class="err">Error: ${escapeHtml(e?.message || String(e))}</div>
-      <a class="a" href="/">Back to Login</a>
+      <a class="a" href="${toUrl("/")}">Back to Login</a>
     `;
   }
 }
@@ -158,7 +159,7 @@ async function renderHome() {
 
   const isAuth = await auth.isAuthenticated();
   if (!isAuth) {
-    history.replaceState({}, "", "/");
+    history.replaceState({}, "", toUrl("/"));
     renderLogin();
     return;
   }
@@ -192,7 +193,7 @@ async function renderHome() {
 
 async function render() {
   // env check
-  const missing = ["VITE_AUTH0_DOMAIN","VITE_AUTH0_CLIENT_ID","VITE_AUTH0_REDIRECT_URI","VITE_AUTH0_LOGOUT_URI"]
+  const missing = ["VITE_AUTH0_DOMAIN","VITE_AUTH0_CLIENT_ID"]
     .filter((k) => !env(k));
 
   if (missing.length) {
@@ -221,7 +222,7 @@ async function render() {
     if (err === "access_denied") setNotice("Login cancelled.");
     else setNotice(`${err}${desc ? ": " + desc : ""}`);
 
-    history.replaceState({}, "", "/");
+    history.replaceState({}, "", toUrl("/"));
     renderLogin();
     return;
   }
@@ -229,12 +230,12 @@ async function render() {
   if (hasAuthParams) {
     try {
       await auth.handleRedirectCallback();
-      history.replaceState({}, "", "/home");
+      history.replaceState({}, "", toUrl("/home"));
       await renderHome();
       return;
     } catch (e) {
       setNotice("Login callback failed.");
-      history.replaceState({}, "", "/");
+      history.replaceState({}, "", toUrl("/"));
       renderLogin();
       return;
     }

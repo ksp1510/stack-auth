@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toUrl } from '../base';
   import { onMount } from 'svelte';
   import { auth } from '../auth';
   import { navigate } from '../router';
@@ -29,7 +30,7 @@
   {#if errorMsg}
     <div class="status err" style="margin-top:14px;">
       <span>Error: {errorMsg}</span>
-      <a class="link" href="/">Back to Login</a>
+      <a class="link" href={toUrl('/')}>Back to Login</a>
     </div>
   {/if}
 </section>

@@ -5,12 +5,11 @@ import { BrowserRouter } from "react-router-dom";
 import { auth } from "./auth";
 import App from "./App";
 import "./index.css";
+import { BASE, toUrl } from "./base";
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ];
 
 function env(key) {
@@ -106,18 +105,18 @@ const missing = required.filter((k) => !env(k));
 
   if (err) {
     sessionStorage.setItem("stackauth_notice", err === "access_denied" ? "Login cancelled." : `${err}${desc ? `: ${desc}` : ""}`);
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", toUrl("/"));
   }
 
   if (hasAuthParams) {
     await auth.handleRedirectCallback();
-    window.history.replaceState({}, "", "/home");
+    window.history.replaceState({}, "", toUrl("/home"));
   }
 
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <ErrorBoundary>
-        <BrowserRouter>
+        <BrowserRouter basename={BASE || "/"}>
           <div className="app">
             <App />
           </div>

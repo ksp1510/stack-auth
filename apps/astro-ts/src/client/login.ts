@@ -1,3 +1,4 @@
+import { toUrl } from "../base";
 import { auth, initAuthOnce } from "../auth";
 
 const target = { appState: { target: "/home" } };
@@ -37,7 +38,7 @@ async function run(action: () => Promise<void>): Promise<void> {
 
   await initAuthOnce();
   // Already signed in: go straight to home.
-  if (await auth.isAuthenticated()) window.location.replace("/home");
+  if (await auth.isAuthenticated()) window.location.replace(toUrl("/home"));
 })().catch((e: unknown) => showNotice(e instanceof Error ? e.message : String(e)));
 
 loginBtn?.addEventListener("click", () => run(() => auth.login(target)));

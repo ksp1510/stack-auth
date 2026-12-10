@@ -1,5 +1,6 @@
 import "./style.scss";
 import { auth, logoutUri } from "./auth";
+import { toUrl, routePath } from "./base";
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
@@ -17,9 +18,7 @@ function env(key) {
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ];
 
 function baseCard(title, subtitle) {
@@ -91,11 +90,11 @@ function notice() {
 
 // --- tiny router ---
 function path() {
-  const p = window.location.pathname;
+  const p = routePath();
   return (p === "/" || p === "/callback" || p === "/home") ? p : "/";
 }
 function navigate(to) {
-  history.pushState({}, "", to);
+  history.pushState({}, "", toUrl(to));
   render();
 }
 window.addEventListener("popstate", render);
@@ -220,7 +219,7 @@ async function render() {
         ? "Login cancelled."
         : `${err}${desc ? ": " + desc : ""}`
     );
-    history.replaceState({}, "", "/");
+    history.replaceState({}, "", toUrl("/"));
   }
 
   try {
@@ -230,7 +229,7 @@ async function render() {
     // 3️⃣ Handle redirect callback AFTER init
     if (hasAuthParams) {
       await auth.handleRedirectCallback();
-      history.replaceState({}, "", "/home");
+      history.replaceState({}, "", toUrl("/home"));
     }
 
   } catch (e) {

@@ -1,12 +1,13 @@
 import { AuthService } from "@stack-auth/auth-spa";
+import { absUrl } from "./base";
 
 const env = import.meta.env;
 
 export const redirectUri =
-  env.VITE_AUTH0_REDIRECT_URI ?? `${window.location.origin}/callback`;
+  env.VITE_AUTH0_REDIRECT_URI || absUrl("/callback");
 
 export const logoutUri =
-  env.VITE_AUTH0_LOGOUT_URI ?? `${window.location.origin}/`;
+  env.VITE_AUTH0_LOGOUT_URI || absUrl("/");
 
 export const auth = new AuthService({
   domain: env.VITE_AUTH0_DOMAIN,

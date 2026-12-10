@@ -123,6 +123,34 @@ const stacks: StackLink[] = [
   }
 ];
 
+// In production (Vercel) every app is served from the same origin under a
+// sub-path; in dev each app runs on its own localhost port.
+const PORT_TO_PATH: Record<string, string> = {
+  "5173": "core-ts",
+  "5174": "react-ts",
+  "5175": "core-js",
+  "5176": "core-sass-js",
+  "5177": "react-js",
+  "5178": "angular-ts",
+  "5179": "angular-js",
+  "5180": "vue-js",
+  "5181": "vue-ts",
+  "5182": "svelte-js",
+  "5183": "svelte-ts",
+  "5184": "solid-js",
+  "5185": "solid-ts",
+  "5186": "astro-js",
+  "5187": "astro-ts"
+};
+
+function resolveUrl(devUrl: string): string {
+  if (import.meta.env.DEV) return devUrl;
+  const slug = PORT_TO_PATH[new URL(devUrl).port];
+  return slug ? `/${slug}/` : "#";
+}
+
+for (const s of stacks) s.url = resolveUrl(s.url);
+
 const app = document.querySelector<HTMLDivElement>("#app")!;
 app.innerHTML = `
   <div class="container">

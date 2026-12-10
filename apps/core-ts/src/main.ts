@@ -1,5 +1,6 @@
 import "./style.css";
 import { auth, logoutUri } from "./auth";
+import { toUrl, routePath } from "./base";
 
 type ErrLike = unknown;
 
@@ -85,13 +86,13 @@ function renderInitError(err: ErrLike) {
 type Route = "/" | "/callback" | "/home";
 
 function path(): Route {
-  const p = window.location.pathname as Route;
+  const p = routePath() as Route;
   if (p === "/callback" || p === "/home" || p === "/") return p;
   return "/";
 }
 
 function navigate(to: Route) {
-  history.pushState({}, "", to);
+  history.pushState({}, "", toUrl(to));
   render();
 }
 
@@ -180,7 +181,7 @@ async function renderCallback() {
 
   try {
     await auth.handleRedirectCallback();
-    history.replaceState({}, "", "/home");
+    history.replaceState({}, "", toUrl("/home"));
     await renderHome();
   } catch (err) {
     renderInitError(err);
@@ -202,7 +203,7 @@ async function renderHome() {
 
   const isAuth = await auth.isAuthenticated();
   if (!isAuth) {
-    history.replaceState({}, "", "/");
+    history.replaceState({}, "", toUrl("/"));
     await renderLogin();
     return;
   }
@@ -236,9 +237,7 @@ async function renderHome() {
 async function render() {
   const missing = [
     "VITE_AUTH0_DOMAIN",
-    "VITE_AUTH0_CLIENT_ID",
-    "VITE_AUTH0_REDIRECT_URI",
-    "VITE_AUTH0_LOGOUT_URI"
+    "VITE_AUTH0_CLIENT_ID"
   ].filter((k) => !env(k));
 
   if (missing.length) {
@@ -263,7 +262,7 @@ async function render() {
       // User canceled / closed login
       if (err === "access_denied") {
         setNotice("Login cancelled.");
-        history.replaceState({}, "", "/");
+        history.replaceState({}, "", toUrl("/"));
         renderLogin();
         return;
       }
@@ -275,7 +274,7 @@ async function render() {
     if (hasAuthParams) {
       try {
         await auth.handleRedirectCallback();
-        history.replaceState({}, "", "/home");
+        history.replaceState({}, "", toUrl("/home"));
       } catch (err) {
         renderInitError(err);
         return;

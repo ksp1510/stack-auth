@@ -1,3 +1,4 @@
+import { toUrl } from "../base";
 import { auth, logoutUri, initAuthOnce } from "../auth.js";
 
 const loadingEl = document.getElementById("loading");
@@ -17,7 +18,7 @@ function setLoading(loading) {
 
   const authed = await auth.isAuthenticated();
   if (!authed) {
-    window.location.replace("/");
+    window.location.replace(toUrl("/"));
     return;
   }
 
@@ -33,7 +34,7 @@ function setLoading(loading) {
   setLoading(false);
 })().catch(() => {
   // If anything goes wrong, just kick back to login like the Svelte router does
-  window.location.replace("/");
+  window.location.replace(toUrl("/"));
 });
 
 logoutBtn?.addEventListener("click", async () => {

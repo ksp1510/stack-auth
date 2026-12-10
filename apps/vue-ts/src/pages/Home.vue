@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toUrl } from "../base";
 import { onMounted, ref } from "vue";
 import { auth, logoutUri } from "../auth";
 
@@ -10,8 +11,8 @@ const user = ref<User | null>(null);
 onMounted(async () => {
   authed.value = await auth.isAuthenticated();
   if (!authed.value) {
-    window.history.replaceState({}, "", "/");
-    window.location.assign("/");
+    window.history.replaceState({}, "", toUrl("/"));
+    window.location.assign(toUrl("/"));
     return;
   }
   user.value = (await auth.getUser()) as User | undefined ?? null;

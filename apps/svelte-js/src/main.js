@@ -4,6 +4,7 @@ import App from "./App.svelte";
 import { auth } from "./auth";
 import { mount } from "svelte";
 import { syncRoute } from "./router";
+import { toUrl, routePath } from "./base";
 
 function env(key) {
   return import.meta.env[key] ?? "";
@@ -11,9 +12,7 @@ function env(key) {
 
 const required = [
   "VITE_AUTH0_DOMAIN",
-  "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI"
+  "VITE_AUTH0_CLIENT_ID"
 ];
 
 (async () => {
@@ -33,24 +32,24 @@ const required = [
         "stackauth_notice",
         err === "access_denied" ? "Login cancelled." : `${err}${desc ? ": " + desc : ""}`
       );
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", toUrl("/"));
     }
 
     // Success callback -> handle and go home
     if (hasAuthParams) {
       try {
         await auth.handleRedirectCallback();
-        window.history.replaceState({}, "", "/home");
+        window.history.replaceState({}, "", toUrl("/home"));
       } catch (e) {
         const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
         sessionStorage.setItem("stackauth_notice", msg);
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", toUrl("/"));
       }
     }
 
     // If someone manually visits /callback with no params, bounce to login
-    if (window.location.pathname === "/callback" && !err && !hasAuthParams) {
-      window.history.replaceState({}, "", "/");
+    if (routePath() === "/callback" && !err && !hasAuthParams) {
+      window.history.replaceState({}, "", toUrl("/"));
     }
   }
 

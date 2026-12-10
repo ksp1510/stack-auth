@@ -2,6 +2,7 @@ import "./style.css";
 import { createApp } from "vue";
 import App from "./App.vue";
 import { auth } from "./auth";
+import { toUrl, routePath } from "./base";
 
 function env(key: string) {
   return (import.meta.env[key] as string | undefined) ?? "";
@@ -10,8 +11,6 @@ function env(key: string) {
 const required = [
   "VITE_AUTH0_DOMAIN",
   "VITE_AUTH0_CLIENT_ID",
-  "VITE_AUTH0_REDIRECT_URI",
-  "VITE_AUTH0_LOGOUT_URI",
 ] as const;
 
 (async () => {
@@ -36,24 +35,24 @@ const required = [
           ? "Login cancelled."
           : `${err}${desc ? ": " + desc : ""}`
       );
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", toUrl("/"));
     }
 
     // Success → handle callback, go Home
     if (hasAuthParams) {
       try {
         await auth.handleRedirectCallback();
-        window.history.replaceState({}, "", "/home");
+        window.history.replaceState({}, "", toUrl("/home"));
       } catch (e) {
         const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
         sessionStorage.setItem("stackauth_notice", msg);
-        window.history.replaceState({}, "", "/");
+        window.history.replaceState({}, "", toUrl("/"));
       }
     }
 
     // /callback with no params → go Login
-    if (window.location.pathname === "/callback" && !err && !hasAuthParams) {
-      window.history.replaceState({}, "", "/");
+    if (routePath() === "/callback" && !err && !hasAuthParams) {
+      window.history.replaceState({}, "", toUrl("/"));
     }
   }
 
