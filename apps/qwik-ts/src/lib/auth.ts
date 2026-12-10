@@ -8,9 +8,20 @@ export const NOTICE_KEY = "stackauth_notice";
 export const LOGIN_TARGET = { appState: { target: "/home" } };
 
 const env = import.meta.env;
-const REQUIRED = ["VITE_AUTH0_DOMAIN", "VITE_AUTH0_CLIENT_ID", "VITE_AUTH0_REDIRECT_URI", "VITE_AUTH0_LOGOUT_URI"] as const;
+const REQUIRED = ["VITE_AUTH0_DOMAIN", "VITE_AUTH0_CLIENT_ID"] as const;
 
-export const logoutUri = env.VITE_AUTH0_LOGOUT_URI as string;
+/** Base path the app is served from: "" in dev, e.g. "/qwik-ts" on Vercel (Vite's `base`). */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+/** "/home/" -> "/qwik-ts/home/" */
+export function toUrl(path: string): string {
+  return BASE + path;
+}
+
+/** Where Auth0 returns after logout. Browser only (pages are prerendered on the server). */
+export function logoutUri(): string {
+  return env.VITE_AUTH0_LOGOUT_URI || `${window.location.origin}${toUrl("/")}`;
+}
 
 /** Environment variables that are missing (checked at build time, since Vite inlines them). */
 export function missingConfig(): string[] {
@@ -42,7 +53,7 @@ export function getAuth(): Promise<AuthService> {
     const auth = new AuthService({
       domain: env.VITE_AUTH0_DOMAIN as string,
       clientId: env.VITE_AUTH0_CLIENT_ID as string,
-      redirectUri: env.VITE_AUTH0_REDIRECT_URI as string,
+      redirectUri: (env.VITE_AUTH0_REDIRECT_URI as string) || `${window.location.origin}${toUrl("/callback")}`,
       audience: (env.VITE_AUTH0_AUDIENCE as string | undefined) || undefined
     });
     await auth.init();

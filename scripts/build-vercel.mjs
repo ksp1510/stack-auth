@@ -31,6 +31,10 @@ const APPS = {
   "vue-ts": { kind: "vite" },
   "astro-js": { kind: "astro" },
   "astro-ts": { kind: "astro" },
+  "jquery-js": { kind: "vite" },
+  "jquery-ts": { kind: "vite" },
+  "qwik-js": { kind: "qwik", dist: "dist/qwik-js" },
+  "qwik-ts": { kind: "qwik", dist: "dist/qwik-ts" },
   "angular-js": { kind: "angular", dist: "dist/angular-js/browser" },
   "angular-ts": { kind: "angular", dist: "dist/angular-ts/browser" }
 };
@@ -38,9 +42,9 @@ const APPS = {
 const only = process.argv.slice(2);
 const selected = only.length ? only : Object.keys(APPS);
 
-function run(cmd, cwd) {
+function run(cmd, cwd, extraEnv = {}) {
   console.log(`\n$ (${cwd.replace(ROOT, "")}) ${cmd}`);
-  execSync(cmd, { cwd, stdio: "inherit", env: { ...process.env, NG_CLI_ANALYTICS: "false" } });
+  execSync(cmd, { cwd, stdio: "inherit", env: { ...process.env, NG_CLI_ANALYTICS: "false", ...extraEnv } });
 }
 
 rmSync(OUT, { recursive: true, force: true });
@@ -57,6 +61,8 @@ for (const name of selected) {
 
   if (app.kind === "vite") run(`pnpm exec vite build --base ${base}`, dir);
   else if (app.kind === "astro") run(`pnpm exec astro build --base ${base}`, dir);
+  // `qwik build` runs several Vite builds; they read the base path from STACK_AUTH_BASE.
+  else if (app.kind === "qwik") run("pnpm run build", dir, { STACK_AUTH_BASE: base });
   else if (app.kind === "angular") run(`pnpm exec ng build --base-href ${base}`, dir);
 
   cpSync(join(dir, app.dist ?? "dist"), join(OUT, name), { recursive: true });

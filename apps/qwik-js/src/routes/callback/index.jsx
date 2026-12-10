@@ -1,6 +1,6 @@
 import { component$, useVisibleTask$ } from "@builder.io/qwik";
 import { useNavigate } from "@builder.io/qwik-city";
-import { errorMessage, getAuth, LABEL, NOTICE_KEY } from "../../lib/auth.js";
+import { errorMessage, getAuth, LABEL, NOTICE_KEY, toUrl } from "../../lib/auth.js";
 
 /** Auth0 redirects here with ?code&state (or ?error); finish the sign-in, then go on. */
 export default component$(() => {
@@ -15,20 +15,20 @@ export default component$(() => {
         NOTICE_KEY,
         error === "access_denied" ? "Login cancelled." : `${error}${description ? `: ${description}` : ""}`
       );
-      await nav("/", { replaceState: true });
+      await nav(toUrl("/"), { replaceState: true });
       return;
     }
     if (!params.has("code") || !params.has("state")) {
-      await nav("/", { replaceState: true });
+      await nav(toUrl("/"), { replaceState: true });
       return;
     }
     try {
       const auth = await getAuth();
       await auth.handleRedirectCallback();
-      await nav("/home/", { replaceState: true });
+      await nav(toUrl("/home/"), { replaceState: true });
     } catch (e) {
       sessionStorage.setItem(NOTICE_KEY, errorMessage(e));
-      await nav("/", { replaceState: true });
+      await nav(toUrl("/"), { replaceState: true });
     }
   });
 

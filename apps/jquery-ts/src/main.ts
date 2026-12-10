@@ -2,12 +2,13 @@ import "./style.css";
 import $ from "jquery";
 import type { UserProfile } from "@stack-auth/auth-spa";
 import { auth, logoutUri } from "./auth";
+import { toUrl, routePath } from "./base";
 
 const LABEL = "jQuery (TS)";
 const PORT = 5191;
 const LANDING = "http://localhost:3000/";
 const NOTICE_KEY = "stackauth_notice";
-const REQUIRED = ["VITE_AUTH0_DOMAIN", "VITE_AUTH0_CLIENT_ID", "VITE_AUTH0_REDIRECT_URI", "VITE_AUTH0_LOGOUT_URI"] as const;
+const REQUIRED = ["VITE_AUTH0_DOMAIN", "VITE_AUTH0_CLIENT_ID"] as const;
 
 type Route = "/" | "/callback" | "/home";
 
@@ -30,13 +31,13 @@ function message(e: unknown): string {
 }
 
 function currentRoute(): Route {
-  const p = window.location.pathname;
+  const p = routePath();
   return p === "/callback" || p === "/home" ? p : "/";
 }
 
 function navigate(to: Route, replace = false): void {
-  if (replace) window.history.replaceState({}, "", to);
-  else window.history.pushState({}, "", to);
+  if (replace) window.history.replaceState({}, "", toUrl(to));
+  else window.history.pushState({}, "", toUrl(to));
   void render();
 }
 
@@ -195,19 +196,19 @@ async function start(): Promise<void> {
   if (error) {
     const description = params.get("error_description");
     setNotice(error === "access_denied" ? "Login cancelled." : `${error}${description ? `: ${description}` : ""}`);
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", toUrl("/"));
   } else if (params.has("code") && params.has("state")) {
     renderCallback();
     try {
       await auth.handleRedirectCallback();
-      window.history.replaceState({}, "", "/home");
+      window.history.replaceState({}, "", toUrl("/home"));
     } catch (e) {
       setNotice(message(e));
-      window.history.replaceState({}, "", "/");
+      window.history.replaceState({}, "", toUrl("/"));
     }
   } else if (currentRoute() === "/callback") {
     // Opened /callback directly, without a code: nothing to complete.
-    window.history.replaceState({}, "", "/");
+    window.history.replaceState({}, "", toUrl("/"));
   }
 
   $(window).on("popstate", () => void render());

@@ -140,7 +140,11 @@ const PORT_TO_PATH: Record<string, string> = {
   "5184": "solid-js",
   "5185": "solid-ts",
   "5186": "astro-js",
-  "5187": "astro-ts"
+  "5187": "astro-ts",
+  "5188": "qwik-js",
+  "5189": "qwik-ts",
+  "5190": "jquery-js",
+  "5191": "jquery-ts"
 };
 
 function resolveUrl(devUrl: string): string {

@@ -56,6 +56,14 @@
     {
       "source": "/angular-ts/:path*",
       "destination": "/angular-ts/index.html"
+    },
+    {
+      "source": "/jquery-js/:path*",
+      "destination": "/jquery-js/index.html"
+    },
+    {
+      "source": "/jquery-ts/:path*",
+      "destination": "/jquery-ts/index.html"
     }
   ]
 }

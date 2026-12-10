@@ -1,6 +1,6 @@
 import { $, component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import { useNavigate } from "@builder.io/qwik-city";
-import { errorMessage, getAuth, LABEL, LANDING, LOGIN_TARGET, maskedConfig, missingConfig, NOTICE_KEY, PORT } from "../lib/auth.js";
+import { errorMessage, getAuth, LABEL, LANDING, LOGIN_TARGET, maskedConfig, missingConfig, NOTICE_KEY, PORT, toUrl } from "../lib/auth.js";
 
 export default component$(() => {
   const nav = useNavigate();
@@ -19,7 +19,7 @@ export default component$(() => {
     try {
       const auth = await getAuth();
       // Already signed in: go straight to home.
-      if (await auth.isAuthenticated()) await nav("/home/", { replaceState: true });
+      if (await auth.isAuthenticated()) await nav(toUrl("/home/"), { replaceState: true });
     } catch (e) {
       initError.value = errorMessage(e);
     }

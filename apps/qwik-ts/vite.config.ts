@@ -30,6 +30,8 @@ function staticDirectoryIndex(): Plugin {
 }
 
 export default defineConfig(({ isPreview }) => ({
+  // Sub-path for the combined Vercel build (scripts/build-vercel.mjs sets it); "/" otherwise.
+  base: process.env.STACK_AUTH_BASE || "/",
   // Preview only serves the prerendered pages; the Qwik plugins expect a server build there.
   plugins: isPreview ? [staticDirectoryIndex()] : [qwikCity(), qwikVite(), tsconfigPaths({ root: "." })],
   // Every route is its own page, so no single-page-app fallback to index.html.

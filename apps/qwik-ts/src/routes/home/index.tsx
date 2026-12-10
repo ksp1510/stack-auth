@@ -1,7 +1,7 @@
 import { $, component$, useSignal, useVisibleTask$ } from "@builder.io/qwik";
 import { type DocumentHead, useNavigate } from "@builder.io/qwik-city";
 import type { UserProfile } from "@stack-auth/auth-spa";
-import { getAuth, LABEL, LANDING, logoutUri } from "~/lib/auth";
+import { getAuth, LABEL, LANDING, logoutUri, toUrl } from "~/lib/auth";
 
 export default component$(() => {
   const nav = useNavigate();
@@ -12,17 +12,17 @@ export default component$(() => {
     try {
       const auth = await getAuth();
       if (!(await auth.isAuthenticated())) {
-        await nav("/", { replaceState: true });
+        await nav(toUrl("/"), { replaceState: true });
         return;
       }
       user.value = (await auth.getUser()) ?? null;
       loading.value = false;
     } catch {
-      await nav("/", { replaceState: true });
+      await nav(toUrl("/"), { replaceState: true });
     }
   });
 
-  const logout = $(async () => (await getAuth()).logout(logoutUri));
+  const logout = $(async () => (await getAuth()).logout(logoutUri()));
 
   return (
     <main class="app">
